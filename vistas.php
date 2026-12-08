@@ -908,17 +908,17 @@ if ($opcion === 'Reportes'):
     $corteSemanal = $conexion->query("
         SELECT
             YEARWEEK(fecha_venta, 1) AS clave_semana,
-            YEAR(fecha_venta) AS anio,
-            WEEK(fecha_venta, 1) AS num_semana,
-            DATE_SUB(DATE(fecha_venta), INTERVAL WEEKDAY(fecha_venta) DAY) AS inicio_semana,
-            DATE_ADD(DATE_SUB(DATE(fecha_venta), INTERVAL WEEKDAY(fecha_venta) DAY), INTERVAL 6 DAY) AS fin_semana,
+            YEAR(MIN(fecha_venta)) AS anio,
+            WEEK(MIN(fecha_venta), 1) AS num_semana,
+            DATE_SUB(DATE(MIN(fecha_venta)), INTERVAL WEEKDAY(MIN(fecha_venta)) DAY) AS inicio_semana,
+            DATE_ADD(DATE_SUB(DATE(MIN(fecha_venta)), INTERVAL WEEKDAY(MIN(fecha_venta)) DAY), INTERVAL 6 DAY) AS fin_semana,
             COUNT(*) AS num_ventas,
             SUM(total) AS bruto,
             SUM(monto_devuelto) AS devuelto,
             SUM(monto_extra) AS comisiones,
             SUM(GREATEST(total - monto_devuelto, 0)) AS neto
         FROM ventas
-        GROUP BY clave_semana, anio, num_semana, inicio_semana, fin_semana
+        GROUP BY YEARWEEK(fecha_venta, 1)
         ORDER BY clave_semana DESC
         LIMIT 16
     ")->fetchAll();
@@ -926,7 +926,7 @@ if ($opcion === 'Reportes'):
     $corteMensual = $conexion->query("
         SELECT
             DATE_FORMAT(fecha_venta, '%Y-%m') AS periodo_mes,
-            CONCAT(DATE_FORMAT(fecha_venta, '%Y-%m'), '-01') AS inicio_mes,
+            CONCAT(DATE_FORMAT(MIN(fecha_venta), '%Y-%m'), '-01') AS inicio_mes,
             LAST_DAY(MIN(fecha_venta)) AS fin_mes,
             COUNT(*) AS num_ventas,
             SUM(total) AS bruto,
@@ -934,7 +934,7 @@ if ($opcion === 'Reportes'):
             SUM(monto_extra) AS comisiones,
             SUM(GREATEST(total - monto_devuelto, 0)) AS neto
         FROM ventas
-        GROUP BY periodo_mes
+        GROUP BY DATE_FORMAT(fecha_venta, '%Y-%m')
         ORDER BY periodo_mes DESC
         LIMIT 12
     ")->fetchAll();
