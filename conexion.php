@@ -43,10 +43,27 @@ try {
          PDO::ATTR_EMULATE_PREPARES => false]
     );
 
-    // 3. Auto-inicialización: si es una base nueva en Railway (sin tabla empleados),
-    //    ejecuta las tablas y registros iniciales de base_de_datos.sql.
+    // 3. Auto-inicialización: si es una base nueva en Railway (sin tabla empleados)
+    //    o aún tiene el catálogo anterior de jardinería, carga base_de_datos.sql (Tecnología).
     $existeEmpleados = $conexion->query("SHOW TABLES LIKE 'empleados'")->fetch();
-    if (!$existeEmpleados && is_file(__DIR__ . '/base_de_datos.sql')) {
+    $necesitaMigracionTech = false;
+    if ($existeEmpleados) {
+        $existeProd = $conexion->query("SHOW TABLES LIKE 'productos'")->fetch();
+        if ($existeProd) {
+            $qViejo = $conexion->query("SELECT id FROM productos WHERE nombre = 'Fertilizante Orgánico Humus 2kg' LIMIT 1");
+            if ($qViejo->fetch()) {
+                $necesitaMigracionTech = true;
+            }
+        }
+    }
+    if ((!$existeEmpleados || $necesitaMigracionTech) && is_file(__DIR__ . '/base_de_datos.sql')) {
+        if ($necesitaMigracionTech) {
+            $conexion->exec('SET FOREIGN_KEY_CHECKS = 0');
+            foreach (['garantias', 'detalle_devoluciones', 'devoluciones', 'detalle_ventas', 'ventas', 'productos', 'usuarios', 'empleados'] as $tDrop) {
+                $conexion->exec("DROP TABLE IF EXISTS `$tDrop`");
+            }
+            $conexion->exec('SET FOREIGN_KEY_CHECKS = 1');
+        }
         $lineasSql = file(__DIR__ . '/base_de_datos.sql', FILE_IGNORE_NEW_LINES);
         if ($lineasSql !== false) {
             $sentencia = '';
