@@ -38,28 +38,28 @@ function sesionRequerida(): void {
     if (empty($_SESSION['id']) || empty($_SESSION['rol'])) jsonResponder(false, 'Inicia sesión nuevamente.');
 }
 
-// Clasifica un producto en una categoría según su nombre y especificaciones.
+// Clasifica un producto de tecnología en su categoría según su nombre y especificaciones.
 function clasificarCategoriaProducto(string $nombre, string $especificaciones = ''): string {
     $texto = mb_strtolower($nombre . ' ' . $especificaciones, 'UTF-8');
-    if (preg_match('/desbrozadora|sopladora|cortasetos|lámpara|lampara|eléctric|electric|inalámbric|inalambric|solar/u', $texto)) {
-        return 'Equipo Eléctrico y Solar';
+    if (preg_match('/cargador|power bank|batería externa|regulador|no-break|cable usb|hub usb|adaptador/u', $texto)) {
+        return 'Cargadores y Energía';
     }
-    if (preg_match('/riego|manguera|aspersor|temporizador|bomba|fumigadora/u', $texto)) {
-        return 'Riego y Bombas';
+    if (preg_match('/teclado|mouse|ratón|mousepad|combo/u', $texto)) {
+        return 'Teclados y Mouse';
     }
-    if (preg_match('/semilla|charola|germinaci|enraizador/u', $texto)) {
-        return 'Semillas y Plantación';
+    if (preg_match('/audífono|audifono|diadema|bocina|micrófono|microfono|webcam|cámara|monitor/u', $texto)) {
+        return 'Audio y Video';
     }
-    if (preg_match('/fertilizante|humus|sustrato|tierra|insecticida|fungicida|compostador|neem/u', $texto)) {
-        return 'Fertilizantes y Protección';
+    if (preg_match('/ssd|disco duro|memoria usb|microsd|memoria ram|nvme|almacenamiento/u', $texto)) {
+        return 'Almacenamiento y Memorias';
     }
-    if (preg_match('/tijera|guante|pala|rastrillo|herramienta|medidor/u', $texto)) {
-        return 'Herramientas Manuales';
+    if (preg_match('/router|wi-fi|wifi|repetidor|ethernet|switch|red/u', $texto)) {
+        return 'Redes y Conectividad';
     }
-    if (preg_match('/maceta|regadera|malla sombra/u', $texto)) {
-        return 'Macetas y Contenedores';
+    if (preg_match('/base enfriadora|soporte|mochila|pasta térmica|limpiador|funda|laptop/u', $texto)) {
+        return 'Accesorios y Cómputo';
     }
-    return 'General';
+    return 'Tecnología General';
 }
 
 // Tabla de prefijos de tarjeta (primeros 4 dígitos), nombre del banco y porcentaje extra.

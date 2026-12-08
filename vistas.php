@@ -1450,7 +1450,7 @@ if ($tabla === 'productos') {
                     type="search"
                     id="prodFiltroTexto"
                     class="form-control"
-                    placeholder="Ej. 75010011, Tijera, Fertilizante, Truper..."
+                    placeholder="Ej. 75010001, Cargador, Teclado, Logitech, SSD..."
                     oninput="prodAplicarFiltros()">
             </div>
             <div class="col-md-4">
